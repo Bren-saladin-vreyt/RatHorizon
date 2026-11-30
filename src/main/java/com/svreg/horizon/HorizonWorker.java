@@ -125,7 +125,7 @@ public final class HorizonWorker {
 		} else if (genErrorText != null) {
 			gen = "generator: GAGAL - " + genErrorText;
 		} else {
-			gen = "chunk tersimpan: " + (svDone ? "selesai" : "dibaca") + ", " + svFound + " chunk asli dari " + svChecked + " dicek" + (svError ? " (error)" : "") + " | generator: " + (scanDone ? "selesai" : "jalan, tahap " + (pass + 1) + "/3") + ", sudah " + (pass > 0 || scanDone ? HorizonConfig.radius : Math.max(0, ring - 1) * 8 * STRIDE[0]) + " / " + HorizonConfig.radius + " blok, "
+			gen = "chunk tersimpan: " + (svDone ? "selesai" : "dibaca") + ", " + svFound + " chunk asli dari " + svChecked + " dicek" + (svError ? " (error)" : "") + " | cek terrain " + (densityOk ? "aktif" : "mati") + " | generator: " + (scanDone ? "selesai" : "jalan, tahap " + (pass + 1) + "/3") + ", sudah " + (pass > 0 || scanDone ? HorizonConfig.radius : Math.max(0, ring - 1) * 8 * STRIDE[0]) + " / " + HorizonConfig.radius + " blok, "
 					+ genCount / secs + " titik/detik";
 		}
 		return new String[]{
@@ -170,7 +170,7 @@ public final class HorizonWorker {
 			speedTold = false;
 			genError = false;
 			genErrorText = null;
-			dir = session == null ? null : FabricLoader.getInstance().getGameDir().resolve("svreghorizon").resolve(session.world()).resolve(session.dim() + "_v2"); // (v2: the generator's old guesses, made without the land/sea check, are left behind)
+			dir = session == null ? null : FabricLoader.getInstance().getGameDir().resolve("svreghorizon").resolve(session.world()).resolve(session.dim() + "_v3"); // (v3: the generator's old guesses, made without the land/sea check, are left behind)
 			changes = 1;
 			builtX = builtZ = Integer.MIN_VALUE;
 			restartScan(centerX, centerZ);
@@ -385,7 +385,16 @@ public final class HorizonWorker {
 			} catch (Throwable t) {
 				densityOk = false;
 				SvregHorizon.LOG.warn("SvregHorizon: terrain check off", t);
+				HorizonMap.chat("cek terrain dimatiin (terrain dunia ini nggak bisa dicek satu titik), pakai biome laut/sungai aja");
 			}
+		}
+		// the biome at sea level settles sea or land as well: the world puts its oceans and rivers exactly where its
+		// terrain dips under the sea (both come from the same noise), and asking for a biome is cheap
+		int seaKind = Biomes.kind(gen.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(bx), QuartPos.fromBlock(sea), QuartPos.fromBlock(bz), rs.sampler()));
+		if (seaKind == Biomes.OCEAN) {
+			ground = Math.min(ground, sea - 6);
+		} else if (seaKind == Biomes.RIVER) {
+			ground = Math.min(ground, sea - 2);
 		}
 		boolean water = ground < sea;
 		int h = Math.max(ground, sea) + 1; // y of the first air above (the water's surface over the sea)
