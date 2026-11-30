@@ -69,6 +69,13 @@ public final class HorizonWorker {
 	private static boolean genError = false;
 	private static volatile String genErrorText = null;
 	private static volatile boolean settings = false;
+	// the saved chunks (single player): read once per world, from the player outward, before the generator guesses
+	private static int svX, svZ, svRing, svStep;
+	private static boolean svDone;
+	private static long svFound = 0, svChecked = 0;
+	private static boolean svError = false;
+	// the generator's check of the real terrain at sea level (land or sea), off if the world's terrain can't do it
+	private static boolean densityOk = true;
 	private static volatile long known = 0;
 
 	private HorizonWorker() {
@@ -118,7 +125,7 @@ public final class HorizonWorker {
 		} else if (genErrorText != null) {
 			gen = "generator: GAGAL - " + genErrorText;
 		} else {
-			gen = "generator: " + (scanDone ? "selesai" : "jalan, tahap " + (pass + 1) + "/3") + ", sudah " + (pass > 0 || scanDone ? HorizonConfig.radius : Math.max(0, ring - 1) * 8 * STRIDE[0]) + " / " + HorizonConfig.radius + " blok, "
+			gen = "chunk tersimpan: " + (svDone ? "selesai" : "dibaca") + ", " + svFound + " chunk asli dari " + svChecked + " dicek" + (svError ? " (error)" : "") + " | generator: " + (scanDone ? "selesai" : "jalan, tahap " + (pass + 1) + "/3") + ", sudah " + (pass > 0 || scanDone ? HorizonConfig.radius : Math.max(0, ring - 1) * 8 * STRIDE[0]) + " / " + HorizonConfig.radius + " blok, "
 					+ genCount / secs + " titik/detik";
 		}
 		return new String[]{
@@ -163,10 +170,19 @@ public final class HorizonWorker {
 			speedTold = false;
 			genError = false;
 			genErrorText = null;
-			dir = session == null ? null : FabricLoader.getInstance().getGameDir().resolve("svreghorizon").resolve(session.world()).resolve(session.dim());
+			dir = session == null ? null : FabricLoader.getInstance().getGameDir().resolve("svreghorizon").resolve(session.world()).resolve(session.dim() + "_v2"); // (v2: the generator's old guesses, made without the land/sea check, are left behind)
 			changes = 1;
 			builtX = builtZ = Integer.MIN_VALUE;
 			restartScan(centerX, centerZ);
+			svX = centerX >> 1;
+			svZ = centerZ >> 1;
+			svRing = 0;
+			svStep = 0;
+			svDone = false;
+			svFound = 0;
+			svChecked = 0;
+			svError = false;
+			densityOk = true;
 			if (session != null) {
 				SvregHorizon.LOG.info("SvregHorizon: map for {} {} ({})", session.world(), session.dim(), session.level() != null ? "chunks + world generator" : "chunks only");
 				HorizonMap.chat("peta aktif (" + (session.level() != null ? "chunk + generator dunia" : "chunk saja, generator cuma jalan di singleplayer") + "), posisi peta " + centerX * 8 + ", " + centerZ * 8);
@@ -194,7 +210,67 @@ public final class HorizonWorker {
 		}
 		int stride = STRIDE[Math.min(pass, 2)];
 		int rings = Math.min(HALF, HorizonConfig.radius / 8) / stride + 1;
-		if (session.level() != null && HorizonConfig.generator) {
+		// first the chunks the world already has: their real ground (the generator then skips them)
+		if (session.level() != null && !svDone) {
+			int svRings = Math.min(HALF, HorizonConfig.radius / 8) / 2 + 1;
+			while (!svDone && System.nanoTime() - t0 < SLICE_NS) {
+				int x, z;
+				if (svRing == 0) {
+					x = svX;
+					z = svZ;
+				} else {
+					int side = svStep / (2 * svRing), o2 = svStep % (2 * svRing);
+					switch (side) {
+						case 0 -> { x = svX - svRing + o2; z = svZ - svRing; }
+						case 1 -> { x = svX + svRing; z = svZ - svRing + o2; }
+						case 2 -> { x = svX + svRing - o2; z = svZ + svRing; }
+						default -> { x = svX - svRing; z = svZ + svRing - o2; }
+					}
+				}
+				if (++svStep >= Math.max(1, 8 * svRing)) {
+					svStep = 0;
+					if (++svRing >= svRings) {
+						svDone = true;
+						HorizonMap.chat("chunk tersimpan: " + svFound + " chunk asli kebaca (tempat yang pernah dibuat), sisanya dari generator");
+					}
+				}
+				int tx = x * 2, tz = z * 2;
+				if ((get(tx, tz) & Cell.CHUNK) != 0 && (get(tx + 1, tz) & Cell.CHUNK) != 0 && (get(tx, tz + 1) & Cell.CHUNK) != 0 && (get(tx + 1, tz + 1) & Cell.CHUNK) != 0) {
+					continue; // known from the chunk itself already
+				}
+				svChecked++;
+				try {
+					int[][] got = SavedChunks.read(session.level(), x, z, session.minY());
+					if (got != null) {
+						svFound++;
+						ChunkGenerator g2 = session.level().getChunkSource().getGenerator();
+						RandomState rs2 = session.level().getChunkSource().randomState();
+						for (int k = 0; k < 4; k++) {
+							if (got[k] == null) {
+								continue;
+							}
+							int sx = tx + (k & 1), sz = tz + (k >> 1);
+							int old = get(sx, sz);
+							if ((old & Cell.CHUNK) != 0) {
+								continue; // a loaded chunk's sample (with what covers the ground) stays
+							}
+							// the kind of biome: the one already known, else the generator's (no blocks are read)
+							int kind = (old & Cell.KNOWN) != 0 ? (old >> 16) & 15
+									: Biomes.kind(g2.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(sx * 8 + 4), QuartPos.fromBlock(got[k][0]), QuartPos.fromBlock(sz * 8 + 4), rs2.sampler()));
+							set(sx, sz, Cell.pack(got[k][0], kind, got[k][1] != 0, true), true);
+						}
+					}
+				} catch (Throwable t) {
+					if (!svError) {
+						svError = true;
+						SvregHorizon.LOG.warn("SvregHorizon: could not read saved chunks", t);
+						HorizonMap.chat("chunk tersimpan nggak bisa dibaca: " + t);
+					}
+					svDone = true;
+				}
+			}
+		}
+		if (session.level() != null && HorizonConfig.generator && svDone) {
 			if (Math.abs(cx - scanX) > 16 || Math.abs(cz - scanZ) > 16) {
 				restartScan(cx, cz); // moved on: start again from the player (known samples are skipped quickly)
 			}
@@ -290,6 +366,27 @@ public final class HorizonWorker {
 		// above all with heavy terrain mods (Tectonic), and close enough for land seen from far away
 		int ground = Mth.floor(rs.router().preliminarySurfaceLevel().compute(new DensityFunction.SinglePointContext(bx, 0, bz)));
 		ground = Mth.clamp(ground, session.minY(), session.minY() + 2000);
+		// the quick estimate can be wrong about land and sea (with Tectonic it often is near coasts): one look at the
+		// real terrain just below sea level tells which it is
+		if (densityOk) {
+			try {
+				DensityFunction fd = rs.router().finalDensity();
+				boolean solid = fd.compute(new DensityFunction.SinglePointContext(bx, sea - 1, bz)) > 0.0;
+				if (!solid && ground >= sea) {
+					ground = sea - 4; // sea where the estimate saw land
+				} else if (solid && ground < sea) {
+					// land where the estimate saw sea: climb to its top (a few looks, 4 blocks apart)
+					int y = sea;
+					for (int k = 0; k < 8 && fd.compute(new DensityFunction.SinglePointContext(bx, y, bz)) > 0.0; k++) {
+						y += 4;
+					}
+					ground = y - 2;
+				}
+			} catch (Throwable t) {
+				densityOk = false;
+				SvregHorizon.LOG.warn("SvregHorizon: terrain check off", t);
+			}
+		}
 		boolean water = ground < sea;
 		int h = Math.max(ground, sea) + 1; // y of the first air above (the water's surface over the sea)
 		int kind = Biomes.kind(gen.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(bx), QuartPos.fromBlock(Math.max(ground, session.minY())), QuartPos.fromBlock(bz), rs.sampler()));
