@@ -14,6 +14,8 @@ public final class HorizonConfig {
 	public static volatile int radius = 2048;
 	/** the world generator on or off (single player); chunks are always sampled */
 	public static volatile boolean generator = true;
+	/** the mod's lines in the game log (latest.log / the launcher's console); off = quiet, see HLog */
+	public static volatile boolean log = false;
 
 	public static final int MIN_RADIUS = 256, MAX_RADIUS = 2048;
 
@@ -34,8 +36,9 @@ public final class HorizonConfig {
 			p.load(in);
 			radius = clamp(Integer.parseInt(p.getProperty("radius", "2048").trim()));
 			generator = Boolean.parseBoolean(p.getProperty("generator", "true").trim());
+			log = Boolean.parseBoolean(p.getProperty("log", "false").trim());
 		} catch (Exception e) {
-			SvregHorizon.LOG.warn("SvregHorizon: could not read {}", f);
+			HLog.warn("SvregHorizon: could not read {}", f);
 		}
 	}
 
@@ -43,13 +46,14 @@ public final class HorizonConfig {
 		Properties p = new Properties();
 		p.setProperty("radius", Integer.toString(radius));
 		p.setProperty("generator", Boolean.toString(generator));
+		p.setProperty("log", Boolean.toString(log));
 		try {
 			Files.createDirectories(file().getParent());
 			try (OutputStream out = Files.newOutputStream(file())) {
 				p.store(out, "SvregHorizon (ubah lewat /horizon di chat)");
 			}
 		} catch (Exception e) {
-			SvregHorizon.LOG.warn("SvregHorizon: could not write {}", file());
+			HLog.warn("SvregHorizon: could not write {}", file());
 		}
 	}
 

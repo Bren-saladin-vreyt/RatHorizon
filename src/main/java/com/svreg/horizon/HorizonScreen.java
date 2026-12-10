@@ -94,6 +94,14 @@ public class HorizonScreen extends Screen {
 				.pos(x, y + 24).size(w, 20)
 				.tooltip(Tooltip.create(Component.literal("Seberapa jauh dari kamu peta diisi (ketuk buat ganti). Kecil = cepat penuh dan enteng. Samain sama Jarak Daratan Jauh di menu shader.")))
 				.build());
+		this.addRenderableWidget(Button.builder(onOff("Log ke konsol", HorizonConfig.log), b -> {
+					HorizonConfig.log = !HorizonConfig.log;
+					HorizonConfig.save();
+					b.setMessage(onOff("Log ke konsol", HorizonConfig.log));
+				})
+				.pos(x, y + 48).size(w, 20)
+				.tooltip(Tooltip.create(Component.literal("Catatan mod di log game / konsol launcher. OFF = log sepi, error cuma ditulis sekali (satu baris). ON = semua catatan + detail error, buat nyari masalah.")))
+				.build());
 		this.addRenderableWidget(Button.builder(Component.literal("Selesai"), b -> this.onClose())
 				.pos(this.width / 2 - 60, this.height - 28).size(120, 20)
 				.build());

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
  * /horizon info            the map's state in chat (where its data comes from, how far the generator got, how fast)
  * /horizon jarak <blok>    how far the world generator fills the map (256 .. 2048 blocks)
  * /horizon generator on|off
+ * /horizon log on|off      the mod's lines in the game log (off: quiet)
  */
 public final class HorizonCommands {
 	private HorizonCommands() {
@@ -58,6 +59,23 @@ public final class HorizonCommands {
 									HorizonConfig.generator = false;
 									HorizonConfig.save();
 									say(c.getSource(), "generator dunia: OFF (peta cuma dari chunk yang kamu datangi)");
+									return 1;
+								})))
+						.then(ClientCommandManager.literal("log")
+								.executes(c -> {
+									say(c.getSource(), "log: " + (HorizonConfig.log ? "ON" : "OFF") + " (ubah: /horizon log on|off)");
+									return 1;
+								})
+								.then(ClientCommandManager.literal("on").executes(c -> {
+									HorizonConfig.log = true;
+									HorizonConfig.save();
+									say(c.getSource(), "log: ON (semua catatan mod ditulis ke log game)");
+									return 1;
+								}))
+								.then(ClientCommandManager.literal("off").executes(c -> {
+									HorizonConfig.log = false;
+									HorizonConfig.save();
+									say(c.getSource(), "log: OFF (log sepi; error cuma ditulis sekali)");
 									return 1;
 								})))));
 	}

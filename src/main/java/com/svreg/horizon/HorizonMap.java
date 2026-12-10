@@ -35,10 +35,10 @@ public final class HorizonMap {
 			tex.upload();
 			Minecraft.getInstance().getTextureManager().register(ID, tex);
 			HorizonWorker.startThread();
-			SvregHorizon.LOG.info("SvregHorizon: map texture {} ready ({}x{})", ID, N, N);
+			HLog.info("SvregHorizon: map texture {} ready ({}x{})", ID, N, N);
 		} catch (Throwable t) {
 			broken = true;
-			SvregHorizon.LOG.error("SvregHorizon: could not make the map texture", t);
+			HLog.error("SvregHorizon: could not make the map texture", t);
 		}
 	}
 
@@ -76,7 +76,7 @@ public final class HorizonMap {
 			}
 		} catch (Throwable t) {
 			broken = true;
-			SvregHorizon.LOG.error("SvregHorizon: map update failed", t);
+			HLog.error("SvregHorizon: map update failed", t);
 		}
 	}
 

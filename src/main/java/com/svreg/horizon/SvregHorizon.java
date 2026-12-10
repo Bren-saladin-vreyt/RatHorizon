@@ -25,8 +25,8 @@ public class SvregHorizon implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		LOG.info("SvregHorizon loaded");
-		HorizonConfig.load();
+		HorizonConfig.load(); // (first, so the log switch is known before the first line)
+		HLog.info("SvregHorizon loaded");
 		HorizonCommands.register();
 		HorizonScreen.register();
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> HorizonMap.init());

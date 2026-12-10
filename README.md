@@ -31,5 +31,6 @@ jarak generator. Jarak gambar dan kabut daratan diatur di menu shader (Daratan J
 - `/horizon info` — status peta di chat: sumber data, sampai mana generator, kecepatannya, error kalau ada
 - `/horizon jarak <256-2048>` — seberapa jauh generator dunia ngisi peta (blok). Makin kecil makin cepet selesai dan makin enteng
 - `/horizon generator on|off` — nyalain/matiin generator dunia (singleplayer)
+- `/horizon log on|off` — catatan mod di log game / konsol launcher. Default **OFF**: log sepi, error cuma ditulis sekali (satu baris). ON buat nyari masalah (semua catatan + detail error)
 
 Setelan disimpan di `.minecraft/config/svreghorizon.properties`.
