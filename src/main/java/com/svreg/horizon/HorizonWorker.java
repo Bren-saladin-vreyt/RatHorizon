@@ -264,7 +264,7 @@ public final class HorizonWorker {
 					if (!svError) {
 						svError = true;
 						HLog.warn("Nerub-D-Land: could not read saved chunks", t);
-						HorizonMap.chat("chunk tersimpan nggak bisa dibaca: " + t);
+						HorizonMap.chatProblem("saved", "chunk tersimpan nggak bisa dibaca: " + t);
 					}
 					svDone = true;
 				}
@@ -317,7 +317,7 @@ public final class HorizonWorker {
 							genError = true;
 							genErrorText = t.toString();
 							HLog.error("Nerub-D-Land: world generator failed", t);
-							HorizonMap.chat("generator dunia gagal: " + t);
+							HorizonMap.chatProblem("gen", "generator dunia gagal: " + t);
 						}
 						scanDone = true;
 						break;

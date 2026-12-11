@@ -69,13 +69,13 @@ public final class HorizonCommands {
 								.then(ClientCommandManager.literal("on").executes(c -> {
 									HorizonConfig.log = true;
 									HorizonConfig.save();
-									say(c.getSource(), "log: ON (semua catatan mod ditulis ke log game)");
+									say(c.getSource(), "log: ON (catatan mod di log game + pesan progres di chat)");
 									return 1;
 								}))
 								.then(ClientCommandManager.literal("off").executes(c -> {
 									HorizonConfig.log = false;
 									HorizonConfig.save();
-									say(c.getSource(), "log: OFF (log sepi; error cuma ditulis sekali)");
+									say(c.getSource(), "log: OFF (log & chat sepi; error cuma muncul sekali)");
 									return 1;
 								})))));
 	}

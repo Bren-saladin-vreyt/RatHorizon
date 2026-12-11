@@ -124,8 +124,26 @@ public final class HorizonMap {
 		tex.upload();
 	}
 
-	/** a line in the chat (from any thread), for testing on the phone without a log viewer */
+	private static final java.util.Set<String> CHAT_SEEN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	/**
+	 * a progress line in the chat (from any thread). Behind the same "Log" switch as the game log: OFF (default) =
+	 * the chat stays clean, nothing is shown
+	 */
 	public static void chat(String msg) {
+		if (HorizonConfig.log) {
+			say(msg);
+		}
+	}
+
+	/** a problem in the chat: always all of them with Log ON; with Log OFF only the first of each kind, once */
+	public static void chatProblem(String kind, String msg) {
+		if (HorizonConfig.log || CHAT_SEEN.add(kind)) {
+			say(msg);
+		}
+	}
+
+	private static void say(String msg) {
 		Minecraft mc = Minecraft.getInstance();
 		mc.execute(() -> {
 			try {
