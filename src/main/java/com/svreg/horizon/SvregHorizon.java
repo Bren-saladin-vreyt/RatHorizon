@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * SvregHorizon: "Distant Horizons versi kita" for the SvregSky Shader Remade pack.
+ * Nerub-D-Land (formerly SvregHorizon): "Distant Horizons versi kita" for the Nerub-D-Wind shader pack.
  * Keeps a map of the real world's surface (height, water, kind of biome) around the player, one sample per 8 x 8
  * blocks, 512 x 512 samples (4096 x 4096 blocks), and hands it to the shader as the dynamic texture
  * svreghorizon:dynamic/heightmap (the pack reads it with customTexture.flMap). No mixin into Iris.
@@ -26,7 +26,7 @@ public class SvregHorizon implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		HorizonConfig.load(); // (first, so the log switch is known before the first line)
-		HLog.info("SvregHorizon loaded");
+		HLog.info("Nerub-D-Land loaded");
 		HorizonCommands.register();
 		HorizonScreen.register();
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> HorizonMap.init());

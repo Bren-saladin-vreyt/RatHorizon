@@ -62,7 +62,7 @@ public final class ChunkSampler {
 				}
 			}
 		} catch (Throwable t) {
-			SvregHorizon.LOG.debug("SvregHorizon: chunk sample failed", t);
+			SvregHorizon.LOG.debug("Nerub-D-Land: chunk sample failed", t);
 		}
 	}
 }

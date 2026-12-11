@@ -18,7 +18,7 @@ public final class HorizonCommands {
 	}
 
 	private static void say(FabricClientCommandSource src, String msg) {
-		src.sendFeedback(Component.literal("§b[SvregHorizon]§r " + msg));
+		src.sendFeedback(Component.literal("§b[Nerub-D-Land]§r " + msg));
 	}
 
 	public static void register() {

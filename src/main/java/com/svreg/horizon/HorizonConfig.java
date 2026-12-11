@@ -38,7 +38,7 @@ public final class HorizonConfig {
 			generator = Boolean.parseBoolean(p.getProperty("generator", "true").trim());
 			log = Boolean.parseBoolean(p.getProperty("log", "false").trim());
 		} catch (Exception e) {
-			HLog.warn("SvregHorizon: could not read {}", f);
+			HLog.warn("Nerub-D-Land: could not read {}", f);
 		}
 	}
 
@@ -50,10 +50,10 @@ public final class HorizonConfig {
 		try {
 			Files.createDirectories(file().getParent());
 			try (OutputStream out = Files.newOutputStream(file())) {
-				p.store(out, "SvregHorizon (ubah lewat /horizon di chat)");
+				p.store(out, "Nerub-D-Land (ubah lewat /horizon di chat)");
 			}
 		} catch (Exception e) {
-			HLog.warn("SvregHorizon: could not write {}", file());
+			HLog.warn("Nerub-D-Land: could not write {}", file());
 		}
 	}
 

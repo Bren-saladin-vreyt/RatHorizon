@@ -86,7 +86,7 @@ public final class HorizonWorker {
 		if (thread != null) {
 			return;
 		}
-		thread = new Thread(HorizonWorker::run, "SvregHorizon worker");
+		thread = new Thread(HorizonWorker::run, "Nerub-D-Land worker");
 		thread.setDaemon(true);
 		thread.setPriority(Thread.MIN_PRIORITY);
 		thread.start();
@@ -148,7 +148,7 @@ public final class HorizonWorker {
 			} catch (InterruptedException e) {
 				return;
 			} catch (Throwable t) {
-				HLog.error("SvregHorizon: worker error", t);
+				HLog.error("Nerub-D-Land: worker error", t);
 				try {
 					Thread.sleep(1000L);
 				} catch (InterruptedException e) {
@@ -184,7 +184,7 @@ public final class HorizonWorker {
 			svError = false;
 			densityOk = true;
 			if (session != null) {
-				HLog.info("SvregHorizon: map for {} {} ({})", session.world(), session.dim(), session.level() != null ? "chunks + world generator" : "chunks only");
+				HLog.info("Nerub-D-Land: map for {} {} ({})", session.world(), session.dim(), session.level() != null ? "chunks + world generator" : "chunks only");
 				HorizonMap.chat("peta aktif (" + (session.level() != null ? "chunk + generator dunia" : "chunk saja, generator cuma jalan di singleplayer") + "), posisi peta " + centerX * 8 + ", " + centerZ * 8);
 			}
 		}
@@ -263,7 +263,7 @@ public final class HorizonWorker {
 				} catch (Throwable t) {
 					if (!svError) {
 						svError = true;
-						HLog.warn("SvregHorizon: could not read saved chunks", t);
+						HLog.warn("Nerub-D-Land: could not read saved chunks", t);
 						HorizonMap.chat("chunk tersimpan nggak bisa dibaca: " + t);
 					}
 					svDone = true;
@@ -316,7 +316,7 @@ public final class HorizonWorker {
 						if (!genError) {
 							genError = true;
 							genErrorText = t.toString();
-							HLog.error("SvregHorizon: world generator failed", t);
+							HLog.error("Nerub-D-Land: world generator failed", t);
 							HorizonMap.chat("generator dunia gagal: " + t);
 						}
 						scanDone = true;
@@ -384,7 +384,7 @@ public final class HorizonWorker {
 				}
 			} catch (Throwable t) {
 				densityOk = false;
-				HLog.warn("SvregHorizon: terrain check off", t);
+				HLog.warn("Nerub-D-Land: terrain check off", t);
 				HorizonMap.chat("cek terrain dimatiin (terrain dunia ini nggak bisa dicek satu titik), pakai biome laut/sungai aja");
 			}
 		}
@@ -510,7 +510,7 @@ public final class HorizonWorker {
 				t.v[i] = d.readInt();
 			}
 		} catch (IOException e) {
-			HLog.warn("SvregHorizon: could not read {}", f);
+			HLog.warn("Nerub-D-Land: could not read {}", f);
 		}
 	}
 
@@ -533,7 +533,7 @@ public final class HorizonWorker {
 				}
 				t.dirty = false;
 			} catch (IOException ex) {
-				HLog.warn("SvregHorizon: could not save a map tile", ex);
+				HLog.warn("Nerub-D-Land: could not save a map tile", ex);
 			}
 		}
 	}

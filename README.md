@@ -1,6 +1,6 @@
-# SvregHorizon (repo RatHorizon)
+# Nerub-D-Land (dulu SvregHorizon, repo RatHorizon)
 
-"Distant Horizons versi kita" untuk shaderpack **SvregSky Shader Remade** (Iris, Fabric, Minecraft 1.21.11).
+"Distant Horizons versi kita" untuk shaderpack **Nerub-D-Wind** (Iris, Fabric, Minecraft 1.21.11).
 Mod ini nyimpen peta permukaan dunia asli di sekitar pemain (1 titik tiap 8x8 blok, 512x512 titik = 4096x4096 blok)
 dan ngirim ke shader sebagai tekstur dinamis `svreghorizon:dynamic/heightmap` (di shader: `customTexture.flMap`).
 Tanpa mixin ke Iris.

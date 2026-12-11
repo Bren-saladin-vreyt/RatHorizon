@@ -31,14 +31,14 @@ public final class HorizonMap {
 			return;
 		}
 		try {
-			tex = new DynamicTexture(() -> "SvregHorizon map", new NativeImage(N, N, true));
+			tex = new DynamicTexture(() -> "Nerub-D-Land map", new NativeImage(N, N, true));
 			tex.upload();
 			Minecraft.getInstance().getTextureManager().register(ID, tex);
 			HorizonWorker.startThread();
-			HLog.info("SvregHorizon: map texture {} ready ({}x{})", ID, N, N);
+			HLog.info("Nerub-D-Land: map texture {} ready ({}x{})", ID, N, N);
 		} catch (Throwable t) {
 			broken = true;
-			HLog.error("SvregHorizon: could not make the map texture", t);
+			HLog.error("Nerub-D-Land: could not make the map texture", t);
 		}
 	}
 
@@ -76,7 +76,7 @@ public final class HorizonMap {
 			}
 		} catch (Throwable t) {
 			broken = true;
-			HLog.error("SvregHorizon: map update failed", t);
+			HLog.error("Nerub-D-Land: map update failed", t);
 		}
 	}
 
@@ -130,7 +130,7 @@ public final class HorizonMap {
 		mc.execute(() -> {
 			try {
 				if (mc.gui != null) {
-					mc.gui.getChat().addMessage(Component.literal("\u00a7b[SvregHorizon]\u00a7r " + msg));
+					mc.gui.getChat().addMessage(Component.literal("\u00a7b[Nerub-D-Land]\u00a7r " + msg));
 				}
 			} catch (Throwable ignored) {
 			}

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The SvregHorizon menu: opened with its key (H, can be changed in Controls) or by typing /horizon in chat.
+ * The Nerub-D-Land menu: opened with its key (H, can be changed in Controls) or by typing /horizon in chat.
  * Shows what the map is doing and holds the mod's settings (saved at once). How far the land is drawn and its haze
  * are the shader's own settings (menu Daratan Jauh in the shaderpack).
  */
@@ -25,7 +25,7 @@ public class HorizonScreen extends Screen {
 	private final Screen parent;
 
 	public HorizonScreen(Screen parent) {
-		super(Component.literal("SvregHorizon - Daratan Jauh"));
+		super(Component.literal("Nerub-D-Land - Daratan Jauh"));
 		this.parent = parent;
 	}
 

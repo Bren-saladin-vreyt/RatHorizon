@@ -3,7 +3,7 @@ plugins {
 }
 
 base {
-	archivesName = "svreghorizon"
+	archivesName = "nerub-d-land"
 }
 
 dependencies {
